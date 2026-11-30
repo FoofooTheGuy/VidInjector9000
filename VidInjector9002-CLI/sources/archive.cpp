@@ -191,7 +191,7 @@ void writeTAR(const std::string& tempPath, const std::string& outTAR) {
 }
 
 
-int extractCIA(const std::string& inArc, const std::string& outDir, const std::string& seedPath) {
+int extractCIA(const std::string& inArc, const std::string& outDir, const std::string& seedPath, VI9Pparameters* parameters) {
 	std::error_code error;
 	static nnc_result res;
 	
@@ -337,7 +337,7 @@ int extractCIA(const std::string& inArc, const std::string& outDir, const std::s
 	if (res != NNC_R_OK)
 		goto end3;
 	
-	extractErr = extract_dir(&ctx, &info, romfspath.c_str(), romfspath.size());
+	extractErr = extract_dir(&ctx, &info, romfspath.c_str(), romfspath.size(), parameters, romfspath);
 	
 	end3:
 		nnc_free_romfs(&ctx);
@@ -429,7 +429,7 @@ int extractTAR(const std::string& inArc, const std::string& outDir, VI9Pparamete
 }
 
 // stolen from NNC romfs test
-std::string extract_dir(nnc_romfs_ctx* ctx, nnc_romfs_info* info, const char* path, int baselen) {
+std::string extract_dir(nnc_romfs_ctx* ctx, nnc_romfs_info* info, const char* path, int baselen, VI9Pparameters* parameters, std::string root_path) {
 	std::error_code error;
 	std::filesystem::create_directories(std::filesystem::path((const char8_t*)&*path), error);
 	if (error) {
@@ -447,18 +447,25 @@ std::string extract_dir(nnc_romfs_ctx* ctx, nnc_romfs_info* info, const char* pa
 	while (nnc_romfs_next(&it, &ent))
 	{
 		std::string dir(nnc_romfs_info_filename(ctx, &ent));
-		/*std::string extension = dir;
-		if (extension.find_last_of(".") != std::string::npos)
-			extension.erase(extension.begin(), extension.begin() + extension.find_last_of("."));*/
 		if (ent.type == nnc_romfs_info::NNC_ROMFS_DIR && strcmp(dir.c_str(), "movie") != 0 && strcmp(dir.c_str(), "settings") != 0 && strcmp(dir.c_str(), "layout") != 0) { // R.I.P. to all the files that we do not care about
 			continue;
 		}
 		strcpy(pathbuf + len, dir.c_str());
 		if (ent.type == nnc_romfs_info::NNC_ROMFS_DIR) {
-			extract_dir(ctx, &ent, pathbuf, baselen);
+			extract_dir(ctx, &ent, pathbuf, baselen, parameters, root_path);
 		}
 		else
 		{
+			std::string extension = pathbuf;
+			if (extension.find_last_of(".") != std::string::npos)
+				extension.erase(extension.begin(), extension.begin() + extension.find_last_of("."));
+			
+			// get moflex from root for mode 2 here because we want to keep them in order (blame windows)
+			if (extension == ".moflex" && strcmp(path, root_path.c_str()) == 0) {
+
+				parameters->MoflexVec.push_back(pathbuf);
+			}
+			//parameters->rows++;
 			nnc_wfile outf;
 			res = nnc_wfile_open(&outf, pathbuf);
 			if (res != NNC_R_OK) {

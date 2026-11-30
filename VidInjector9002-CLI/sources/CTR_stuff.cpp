@@ -419,7 +419,7 @@ int extract_archive(std::string inArc, std::string outDir, bool dopatch, std::st
 	// extract important files from the romfs and exefs of cia
 	if(!dopatch) {
 		// extract CIA
-		int ret = extractCIA(inArc, outDir, seedPath);
+		int ret = extractCIA(inArc, outDir, seedPath, &parameters);
 		
 		if (ret) {
 			return ret;
