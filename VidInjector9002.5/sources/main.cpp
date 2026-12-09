@@ -774,7 +774,7 @@ int progmain(int argc, char* argv[]) {
 			std::string v = argv[i];
 			size_t find = 0;
 			find = v.find_last_of(".");
-			if (find > v.size()) find = 0; // if find_first_of fails, this flings in the first numeral
+			if (find > v.size()) find = 0; // if find_first_of fails, this flings in the first numeral (bruh it's fine_last_of ...)
 			if (v.substr(find) == ".vi9p") {
 				VI9Pnow = v;
 			}

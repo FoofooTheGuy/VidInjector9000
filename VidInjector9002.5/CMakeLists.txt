@@ -179,7 +179,7 @@ endif()
 # static binary (not that huge) and other thing to make it not break everything because of our wmain for some reason
 set(wxBUILD_SHARED OFF)
 set(wxUSE_XRC OFF)
-add_subdirectory(wxWidgets-3.3.1)
+add_subdirectory(wxWidgets-3.3.4)
 
 include(cmake/makeInLang.cmake)
 

@@ -2971,7 +2971,7 @@ void theWidgets::getBorders() {
 	
 	wxImage Picture = wxImage(ImageSize, ImageSize);
 	wxBitmapButton* tempButton = new wxBitmapButton(panel, wxID_ANY, wxBitmap(Picture), wxDefaultPosition, wxDefaultSize);
-	// i think it already does this
+	// i think it already does this but doesn't hurt to make sure
 	tempButton->Fit();
 	
 	tempButton->GetSize(&Borders::width, &Borders::height);
