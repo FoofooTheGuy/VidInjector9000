@@ -13,6 +13,7 @@
 
 // internal
 extern wxString ProgramDir;
+extern std::string wxversion;
 extern std::string version;
 extern std::string internalTag;
 

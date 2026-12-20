@@ -1,6 +1,7 @@
 #include "programStrings.hpp"
 
 wxString ProgramDir;
+std::string wxversion = "wxWidgets ver. ";
 std::string version = "VidInjector9000 ver. " MAJ "." MIN "." PAT;
 std::string internalTag = "v" MAJ "." MIN "." PAT;
 

@@ -282,6 +282,7 @@ public:
 	wxStaticText* byMeText;
 	wxHyperlinkCtrl* gitHubLinker;
 	wxStaticText* versionText;
+	wxStaticText* wxversionText;
 	
 	// you need curl for this if you're linux
 	wxWebRequest* updateCheck;
@@ -503,6 +504,7 @@ public:
 	static wxColour aboutpanel;
 	static wxColour byMeText;
 	static wxColour versionText;
+	static wxColour wxversionText;
 };
 
 class BackColor {
@@ -567,4 +569,7 @@ public:
 	static wxColour aboutpanel;
 	static wxColour byMeText;
 	static wxColour versionText;
+	static wxColour wxversionText;
 };
+
+const std::string getwxVersion();

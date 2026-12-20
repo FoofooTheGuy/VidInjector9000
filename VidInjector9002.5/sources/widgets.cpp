@@ -203,6 +203,7 @@ theWidgets::theWidgets() {
 	byMeText = new wxStaticText(aboutpanel, wxID_ANY, wxString::FromUTF8(ByMeText));
 	gitHubLinker = new wxHyperlinkCtrl(aboutpanel, wxID_ANY, wxString::FromUTF8(GitHubLinker), wxString::FromUTF8(githubRepoLink)); // doesn't work on wine (anymore????)
 	versionText = new wxStaticText(aboutpanel, wxID_ANY, wxString::FromUTF8(version));
+	wxversionText = new wxStaticText(aboutpanel, wxID_ANY, wxString::FromUTF8(wxversion + getwxVersion()));
 	
 	updateCheck = new wxWebRequest(wxWebSession::GetDefault().CreateRequest(frame, "https://api.github.com/repos/" + githubRepo + "/tags"));
 }
@@ -1760,31 +1761,41 @@ void theWidgets::positionWidgets() {
 		byMeText->Move(x + ((titlewidth - mywidth) / 2), y + titleheight);
 	}
 	{ // gitHubLinker
-		int y, mywidth, myheight, bymeheight, panelwidth, panelheight, versionheight;
+		int y, mywidth, myheight, bymeheight, panelwidth, panelheight, versionheight, wxversionheight;
 		aboutpanel->GetSize(&panelwidth, &panelheight);
 		byMeText->GetPosition(NULL, &y);
 		byMeText->GetSize(NULL, &bymeheight);
 		versionText->GetSize(NULL, &versionheight);
+		wxversionText->GetSize(NULL, &wxversionheight);
 		gitHubLinker->GetSize(&mywidth, &myheight);
 		
-		if(panelheight > y + bymeheight + myheight + versionheight)
-			gitHubLinker->Move((panelwidth - mywidth) / 2, y + bymeheight + (((panelheight - (y + bymeheight)) - myheight - versionheight) / 2));
+		if(panelheight > y + bymeheight + myheight + versionheight + wxversionheight)
+			gitHubLinker->Move((panelwidth - mywidth) / 2, y + bymeheight + (((panelheight - (y + bymeheight)) - myheight - versionheight - wxversionheight) / 2));
 		else
 			gitHubLinker->Move((panelwidth - mywidth) / 2, y + bymeheight);
 	}
 	{ // versionText
-		int y, mywidth, myheight, bymeheight, panelwidth, panelheight, linkheight;
+		int y, mywidth, myheight, bymeheight, panelwidth, panelheight, linkheight, wxversionheight;
 		aboutpanel->GetSize(&panelwidth, &panelheight);
 		byMeText->GetPosition(NULL, &y);
 		byMeText->GetSize(NULL, &bymeheight);
 		gitHubLinker->GetSize(NULL, &linkheight);
 		aboutpanel->GetSize(&panelwidth, &panelheight);
 		versionText->GetSize(&mywidth, &myheight);
+		wxversionText->GetSize(NULL, &wxversionheight);
 		
-		if(panelheight > y + bymeheight + linkheight + myheight)
-			versionText->Move((panelwidth - mywidth) / 2, panelheight - myheight);
+		if(panelheight > y + bymeheight + linkheight + myheight + wxversionheight)
+			versionText->Move((panelwidth - mywidth) / 2, panelheight - myheight - wxversionheight);
 		else
 			versionText->Move((panelwidth - mywidth) / 2, y + bymeheight + linkheight);
+	}
+	{ // wxversionText
+		int y, mywidth, myheight, panelwidth;
+		aboutpanel->GetSize(&panelwidth, NULL);
+		versionText->GetPosition(NULL, &y);
+		wxversionText->GetSize(&mywidth, &myheight);
+		
+		wxversionText->Move((panelwidth - mywidth) / 2, y + myheight);
 	}
 	
 	updateShortPaths();
@@ -1850,6 +1861,7 @@ wxColour BackColor::cancelButton;
 wxColour BackColor::aboutpanel;
 wxColour BackColor::byMeText;
 wxColour BackColor::versionText;
+wxColour BackColor::wxversionText;
 
 wxColour ForeColor::panel;
 wxColour ForeColor::mainMenu;
@@ -1911,6 +1923,7 @@ wxColour ForeColor::cancelButton;
 wxColour ForeColor::aboutpanel;
 wxColour ForeColor::byMeText;
 wxColour ForeColor::versionText;
+wxColour ForeColor::wxversionText;
 
 void theWidgets::getAppearance() {
 	BackColor::panel = panel->GetBackgroundColour();
@@ -1973,6 +1986,7 @@ void theWidgets::getAppearance() {
 	BackColor::aboutpanel = aboutpanel->GetBackgroundColour();
 	BackColor::byMeText = byMeText->GetBackgroundColour();
 	BackColor::versionText = versionText->GetBackgroundColour();
+	BackColor::wxversionText = wxversionText->GetBackgroundColour();
 	
 	ForeColor::panel = panel->GetForegroundColour();
 	ForeColor::mainMenu = mainMenu->GetForegroundColour();
@@ -2034,6 +2048,7 @@ void theWidgets::getAppearance() {
 	ForeColor::aboutpanel = aboutpanel->GetForegroundColour();
 	ForeColor::byMeText = byMeText->GetForegroundColour();
 	ForeColor::versionText = versionText->GetForegroundColour();
+	ForeColor::wxversionText = wxversionText->GetForegroundColour();
 }
 
 void theWidgets::setAppearance(unsigned int Mode) {
@@ -2098,6 +2113,7 @@ void theWidgets::setAppearance(unsigned int Mode) {
 		aboutpanel->SetBackgroundColour(*(Mode ? wxBLACK : wxWHITE));
 		byMeText->SetBackgroundColour(*(Mode ? wxBLACK : wxWHITE));
 		versionText->SetBackgroundColour(*(Mode ? wxBLACK : wxWHITE));
+		wxversionText->SetBackgroundColour(*(Mode ? wxBLACK : wxWHITE));
 		
 		splitPatchLine->SetColour(*(Mode ? wxWHITE : wxBLACK));
 		panel->SetForegroundColour(*(Mode ? wxWHITE : wxBLACK));
@@ -2160,6 +2176,7 @@ void theWidgets::setAppearance(unsigned int Mode) {
 		aboutpanel->SetForegroundColour(*(Mode ? wxWHITE : wxBLACK));
 		byMeText->SetForegroundColour(*(Mode ? wxWHITE : wxBLACK));
 		versionText->SetForegroundColour(*(Mode ? wxWHITE : wxBLACK));
+		wxversionText->SetForegroundColour(*(Mode ? wxWHITE : wxBLACK));
 		
 		{
 			wxColor LightBlack = wxBLACK->GetRGB() + 0x141414;
@@ -2270,6 +2287,7 @@ void theWidgets::setAppearance(unsigned int Mode) {
 		aboutpanel->SetBackgroundColour(BackColor::aboutpanel);
 		byMeText->SetBackgroundColour(BackColor::byMeText);
 		versionText->SetBackgroundColour(BackColor::versionText);
+		wxversionText->SetBackgroundColour(BackColor::wxversionText);
 		
 		panel->SetForegroundColour(ForeColor::panel);
 		mainMenu->SetForegroundColour(ForeColor::mainMenu);
@@ -2332,6 +2350,7 @@ void theWidgets::setAppearance(unsigned int Mode) {
 		aboutpanel->SetForegroundColour(ForeColor::aboutpanel);
 		byMeText->SetForegroundColour(ForeColor::byMeText);
 		versionText->SetForegroundColour(ForeColor::versionText);
+		wxversionText->SetForegroundColour(ForeColor::wxversionText);
 		
 		{
 			wxColor BackOdd = (BackColor::bannerBox.GetRGB() < 0x7F7F7F) ? (BackColor::bannerBox.GetRGB() + 0x141414) : (BackColor::bannerBox.GetRGB() - 0x141414);//FF/2=7F
@@ -3002,4 +3021,8 @@ void theWidgets::updateShortPaths() {
 	for(const auto &row : MenuBanners) {
 		row->DisplayShortPath();
 	}
+}
+
+const std::string getwxVersion() {
+	return std::to_string(wxMAJOR_VERSION) + "." + std::to_string(wxMINOR_VERSION) + "." + std::to_string(wxRELEASE_NUMBER);
 }
