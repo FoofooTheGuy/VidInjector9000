@@ -106,10 +106,17 @@ public:
 		int textwidth, boxwidth;
 		wxFont f = GetFont();
 		
-		GetTextExtent(filename, &textwidth, nullptr, nullptr, nullptr, &f);
+		GetTextExtent(wxString::FromUTF8(filename), &textwidth, nullptr, nullptr, nullptr, &f);
 		GetSize(&boxwidth, nullptr);
 		if(textwidth <= (boxwidth - Borders::width)) {
 			Short = wxString::FromUTF8(filename);
+			/*
+			std::cout <<
+				"textwidth " << textwidth << '\n' <<
+				"boxwidth " << boxwidth << '\n' <<
+				"borders width " << Borders::width << '\n' <<
+				"sub " << boxwidth - Borders::width << std::endl;
+			*/
 			return Short;
 		}
 		
