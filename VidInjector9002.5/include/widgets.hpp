@@ -329,6 +329,12 @@ public:
 	
 	void applyParameters();
 	
+	void applyAddRows();
+	
+	// VI9Pfile: path to load vi9p from
+	void loadVI9P(std::string VI9Pfile);
+
+
 	/*
 	count: how many rows to add
 	note that this also called -ar to the CLI to add rows to VI9P::WorkingFile
@@ -382,7 +388,8 @@ public:
 	void MultiDown_wxEVT_BUTTON(wxButton* row);
 	void moflexBrowse_wxEVT_BUTTON();
 	void multiBannerBrowse_wxEVT_BUTTON();
-	void removeRow_wxEVT_BUTTON();
+	void removeRow_wxEVT_BUTTON(uint8_t count = 1);
+	void appendRow_wxEVT_BUTTON(uint8_t count = 1);
 	void splitPatchButton_wxEVT_TOGGLEBUTTON();
 	void splitPatchUp_wxEVT_BUTTON();
 	void splitPatchDown_wxEVT_BUTTON();

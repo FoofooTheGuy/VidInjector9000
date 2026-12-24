@@ -130,6 +130,7 @@ int progmain(int argc, char* argv[]) {
 		}
 	}
 	
+	/*
 	auto applyAddRows = [&]() {
 		// row stuff is here too
 		// well what do you know... it worked
@@ -201,6 +202,7 @@ int progmain(int argc, char* argv[]) {
 		wid.MenuBanners_wxEVT_TEXT(wid.MenuBanners.at(VI9P::MultiBannerIndex));
 		Execution::flags = flags; // restore flags
 	};
+	*/
 	
 	wid.frame->Bind(wxEVT_WEBREQUEST_STATE, [&](wxWebRequestEvent& event) {
 		wid.frame_wxEVT_WEBREQUEST_STATE(&event);
@@ -278,7 +280,7 @@ int progmain(int argc, char* argv[]) {
 		wid.multiBannerPreviewRight_wxEVT_BUTTON();
 	});
 	
-	applyAddRows(); // make sure the row info is ok before we add events to it
+	wid.applyAddRows(); // make sure the row info is ok before we add events to it
 	
 	wid.moflexBrowse->Bind(wxEVT_BUTTON, [&](wxCommandEvent& WXUNUSED(event)) {
 		wid.moflexBrowse_wxEVT_BUTTON();
@@ -294,70 +296,7 @@ int progmain(int argc, char* argv[]) {
 	
 	// add row
 	wid.appendRow->Bind(wxEVT_BUTTON, [&](wxCommandEvent& WXUNUSED(event)) {
-		
-		if(!wid.appendRow->IsEnabled()) {
-			return;
-		}
-		wid.removeRow->Enable(false); // disable so you cant press it too much
-		wid.appendRow->Enable(false);
-		
-		wid.addRows();
-		
-		applyAddRows();
-		
-		if(wid.parameters.mode == 0) {
-			wid.splitPatchButton->Enable(false);
-			wid.rowText->Show(false);
-			wid.appendRow->Enable(false);
-		}
-		else if(wid.parameters.mode == 1) {
-			wid.splitPatchButton->Enable((wid.parameters.rows > 1));
-			wid.EnableBannerLeftRight();
-			
-			wid.rowText->Show(true);
-			if(wid.parameters.rows > 1 && wid.parameters.rows < MAX_ROWS_MULTI) {
-				wid.appendRow->Enable(true);
-				wid.removeRow->Enable(true);
-			}
-			else if(wid.parameters.rows <= 1) {
-				wid.appendRow->Enable(true);
-				wid.removeRow->Enable(false);
-			}
-			else if(wid.parameters.rows >= MAX_ROWS_MULTI) {
-				wid.appendRow->Enable(false);
-				wid.removeRow->Enable(true);
-			}
-			if(wid.parameters.rows > MAX_ROWS_MULTI) { // is there a better place for this?
-				for(size_t i = MAX_ROWS_MULTI; i < wid.parameters.rows; i++) {
-					wid.PlayerTitles.at(i)->Enable(false);
-					wid.MoflexFiles.at(i)->Enable(false);
-					wid.MenuBanners.at(i)->Enable(false);
-				}
-			}
-		}
-		else if(wid.parameters.mode == 2) {
-			wid.splitPatchButton->Enable(false);
-			
-			wid.rowText->Show(true);
-			if(wid.parameters.rows > 1 && wid.parameters.rows < MAX_ROWS) {
-				wid.appendRow->Enable(true);
-				wid.removeRow->Enable(true);
-				for(size_t i = 1; i < wid.parameters.rows; i++) {
-					wid.MenuBanners.at(i)->Enable(false);
-				}
-				//wid.setCursors();
-			}
-			else if(wid.parameters.rows <= 1) {
-				wid.appendRow->Enable(true);
-				wid.removeRow->Enable(false);
-			}
-			else if(wid.parameters.rows >= MAX_ROWS) {
-				wid.appendRow->Enable(false);
-				wid.removeRow->Enable(true);
-			}
-		}
-		wid.removeRow->Enable(true);
-		wid.setCursors();
+		wid.appendRow_wxEVT_BUTTON();
 	});
 	
 	wid.splitPatchButton->Bind(wxEVT_TOGGLEBUTTON, [&](wxCommandEvent& WXUNUSED(event)) {
@@ -402,7 +341,7 @@ int progmain(int argc, char* argv[]) {
 						wid.executeCommand(wxString::FromUTF8('\"' + std::string(ProgramDir.ToUTF8()) + '/' + resourcesPath + '/' + CLIFile + "\" -n \"" + VI9P::WorkingFile + '\"'));
 					}
 					
-					loadVI9P(VI9P::WorkingFile);					
+					wid.loadVI9P(VI9P::WorkingFile);					
 				}
 				break;
 			case wxID_OPEN:
@@ -410,7 +349,7 @@ int progmain(int argc, char* argv[]) {
 					wxFileDialog openFileDialog(wid.frame, wxEmptyString, wxEmptyString, wxEmptyString, wxString::FromUTF8(vi9pFiles), wxFD_OPEN|wxFD_FILE_MUST_EXIST);
 					openFileDialog.SetFilterIndex(0);
 					if (openFileDialog.ShowModal() == wxID_OK) {
-						loadVI9P(std::string(openFileDialog.GetPath().ToUTF8()));
+						wid.loadVI9P(std::string(openFileDialog.GetPath().ToUTF8()));
 					}
 				}
 				break;
@@ -708,8 +647,8 @@ int progmain(int argc, char* argv[]) {
 		if(error) {
 			wxMessageBox(wxString::FromUTF8(BuildError + " (" + Extracted::Archive + ")\n" + error.message()), wxString::FromUTF8(ErrorText), wxICON_ERROR);
 		}*/
-		// cant load here because it's still in async or something idk but it freezes if you try
-		loadVI9P(Extracted::Archive + "/parameters.vi9p");
+		// i guess this doesn't freeze anymore
+		wid.loadVI9P(Extracted::Archive + "/parameters.vi9p");
 	});
 
 	wid.extractPulser->Bind(wxEVT_TIMER, [&](wxTimerEvent& WXUNUSED(event)) {
@@ -780,7 +719,7 @@ int progmain(int argc, char* argv[]) {
 			}
 		}
 		
-		loadVI9P(VI9Pnow);
+		wid.loadVI9P(VI9Pnow);
 	}
 	
 	// nvm this stuff really has to be after that

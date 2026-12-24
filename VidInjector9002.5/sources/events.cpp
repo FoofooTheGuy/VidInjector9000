@@ -626,26 +626,44 @@ void theWidgets::moflexBrowse_wxEVT_BUTTON() {
 	if(!moflexBrowse->IsEnabled()) {
 		return;
 	}
-	size_t row;
-	for(row = 0; row < MoflexFiles.size() - 1; row++) {
-		if(std::string(MoflexFiles.at(row)->GetValue().ToUTF8()).empty()) {
+	size_t putrow = 0;
+	for(const auto &str : MoflexFiles) {
+		if(str->GetValue().utf8_string().empty()) {
 			break;
 		}
+		putrow++;
+	}
+	size_t pullrow = putrow ? putrow - 1 : putrow;
+	if(putrow > MoflexFiles.size() - 1) {
+		putrow = MoflexFiles.size() - 1;
 	}
 	wxArrayString paths;
-	wxFileDialog openFileDialog(frame, wxEmptyString, wxString::FromUTF8(parameters.MoflexVec.at(row ? row - 1 : row).empty() ? Settings::VideosPath : parameters.MoflexVec.at(row ? row - 1 : row).substr(0, parameters.MoflexVec.at(row ? row - 1 : row).find_last_of("/\\"))), wxEmptyString, moflexFiles, wxFD_OPEN|wxFD_FILE_MUST_EXIST|wxFD_MULTIPLE);
+	wxFileDialog openFileDialog(frame, wxEmptyString, wxString::FromUTF8(parameters.MoflexVec.at(pullrow).empty() ? Settings::VideosPath : parameters.MoflexVec.at(pullrow).substr(0, parameters.MoflexVec.at(pullrow).find_last_of("/\\"))), wxEmptyString, moflexFiles, wxFD_OPEN|wxFD_FILE_MUST_EXIST|wxFD_MULTIPLE);
 	openFileDialog.SetFilterIndex(0);
 	if (openFileDialog.ShowModal() == wxID_OK) {
 		openFileDialog.GetPaths(paths);
 		paths.Sort(); // it already sorts them without this but meh
 		if(paths.GetCount() == 1) {
-			MoflexFiles.at(row)->SetValue(paths.Last());
-			if(!MoflexFiles.at(row)->HasFocus()) {
-				MoflexFiles.at(row)->DisplayShortPath();
+			MoflexFiles.at(putrow)->SetValue(paths.Last());
+			if(!MoflexFiles.at(putrow)->HasFocus()) {
+				MoflexFiles.at(putrow)->DisplayShortPath();
 			}
 		}
 		else {
-			for(size_t i = 0; i < paths.GetCount(); i++) {
+			// cut it short
+			size_t paths_count = paths.GetCount();
+			if(parameters.mode == 1) {
+				if(paths_count > MAX_ROWS_MULTI) {
+					paths_count = MAX_ROWS_MULTI;
+				}
+			}
+			if(parameters.mode == 2) {
+				if(paths_count > MAX_ROWS) {
+					paths_count = MAX_ROWS;
+				}
+			}
+			for(size_t i = 0; i < paths_count; i++) {
+				appendRow_wxEVT_BUTTON(paths_count - MoflexFiles.size());
 				if(i < MoflexFiles.size()) {
 					MoflexFiles.at(i)->SetValue(paths.Item(i));
 					if(!MoflexFiles.at(i)->HasFocus()) {
@@ -661,30 +679,47 @@ void theWidgets::multiBannerBrowse_wxEVT_BUTTON() {
 	if(!multiBannerBrowse->IsEnabled()) {
 		return;
 	}
-	size_t row;
-	for(row = 0; row < MenuBanners.size() - 1; row++) {
-		if(!MenuBanners.at(row)->IsEnabled() && row > 0) {
-			row--;
+	size_t putrow = 0;
+	for(const auto &str : MenuBanners) {
+		if(!str->IsEnabled()) {
+			putrow--;
+		}
+		if(str->GetValue().utf8_string().empty()) {
 			break;
 		}
-		if(std::string(MenuBanners.at(row)->GetValue().ToUTF8()).empty()) {
-			break;
-		}
+		putrow++;
+	}
+	size_t pullrow = putrow ? putrow - 1 : putrow;
+	if(putrow > MoflexFiles.size() - 1) {
+		putrow = MoflexFiles.size() - 1;
 	}
 	wxArrayString paths;
-	wxFileDialog openFileDialog(frame, wxEmptyString, wxString::FromUTF8(parameters.MBannerVec.at(row ? row - 1 : row).empty() ? Settings::ImagesPath : parameters.MBannerVec.at(row ? row - 1 : row).substr(0, parameters.MBannerVec.at(row ? row - 1 : row).find_last_of("/\\"))), wxEmptyString, wxString::FromUTF8(allFiles), wxFD_OPEN|wxFD_FILE_MUST_EXIST|wxFD_MULTIPLE);
+	wxFileDialog openFileDialog(frame, wxEmptyString, wxString::FromUTF8(parameters.MBannerVec.at(pullrow).empty() ? Settings::ImagesPath : parameters.MBannerVec.at(pullrow).substr(0, parameters.MBannerVec.at(pullrow).find_last_of("/\\"))), wxEmptyString, wxString::FromUTF8(allFiles), wxFD_OPEN|wxFD_FILE_MUST_EXIST|wxFD_MULTIPLE);
 	openFileDialog.SetFilterIndex(0);
 	if (openFileDialog.ShowModal() == wxID_OK) {
 		openFileDialog.GetPaths(paths);
 		paths.Sort();
 		if(paths.GetCount() == 1) {
-			MenuBanners.at(row)->SetValue(paths.Last());
-			if(!MenuBanners.at(row)->HasFocus()) {
-				MenuBanners.at(row)->DisplayShortPath();
+			MenuBanners.at(putrow)->SetValue(paths.Last());
+			if(!MenuBanners.at(putrow)->HasFocus()) {
+				MenuBanners.at(putrow)->DisplayShortPath();
 			}
 		}
 		else {
-			for(size_t i = 0; i < paths.GetCount(); i++) {
+			// cut it short
+			size_t paths_count = paths.GetCount();
+			if(parameters.mode == 1) {
+				if(paths_count > MAX_ROWS_MULTI) {
+					paths_count = MAX_ROWS_MULTI;
+				}
+			}
+			if(parameters.mode == 2) {
+				if(paths_count > MAX_ROWS) {
+					paths_count = MAX_ROWS;
+				}
+			}
+			for(size_t i = 0; i < paths_count; i++) {
+				appendRow_wxEVT_BUTTON(paths_count - MoflexFiles.size());
 				if(i < MenuBanners.size()) {
 					MenuBanners.at(i)->SetValue(paths.Item(i));
 					if(!MenuBanners.at(i)->HasFocus()) {
@@ -694,11 +729,10 @@ void theWidgets::multiBannerBrowse_wxEVT_BUTTON() {
 			}
 		}
 	}
-	
 	EnableBannerLeftRight();
 }
 
-void theWidgets::removeRow_wxEVT_BUTTON() {
+void theWidgets::removeRow_wxEVT_BUTTON(uint8_t count) {
 	if(!removeRow->IsEnabled()) {
 		return;
 	}
@@ -710,7 +744,7 @@ void theWidgets::removeRow_wxEVT_BUTTON() {
 		removeRow->Enable(false); // disable so you cant press it too much
 		appendRow->Enable(false);
 	
-		removeRows();
+		removeRows(count);
 		setRowIndex();
 	}
 	
@@ -765,6 +799,85 @@ void theWidgets::removeRow_wxEVT_BUTTON() {
 	ShowMultiUpDown();
 	setCursors();
 	setToolTips();
+}
+
+void theWidgets::appendRow_wxEVT_BUTTON(uint8_t count) {
+	if(!appendRow->IsEnabled()) {
+		return;
+	}
+	if(parameters.mode == 0) {
+		return;
+	}
+	if(parameters.mode == 1) {
+		if(parameters.rows >= MAX_ROWS_MULTI) {
+			return;
+		}
+	}
+	if(parameters.mode == 2) {
+		if(parameters.rows >= MAX_ROWS) {
+			return;
+		}
+	}
+	removeRow->Enable(false); // disable so you cant press it too much
+	appendRow->Enable(false);
+	
+	addRows(count);
+	
+	applyAddRows();
+	
+	if(parameters.mode == 0) {
+		splitPatchButton->Enable(false);
+		rowText->Show(false);
+		appendRow->Enable(false);
+	}
+	else if(parameters.mode == 1) {
+		splitPatchButton->Enable((parameters.rows > 1));
+		EnableBannerLeftRight();
+		
+		rowText->Show(true);
+		if(parameters.rows > 1 && parameters.rows < MAX_ROWS_MULTI) {
+			appendRow->Enable(true);
+			removeRow->Enable(true);
+		}
+		else if(parameters.rows <= 1) {
+			appendRow->Enable(true);
+			removeRow->Enable(false);
+		}
+		else if(parameters.rows >= MAX_ROWS_MULTI) {
+			appendRow->Enable(false);
+			removeRow->Enable(true);
+		}
+		if(parameters.rows > MAX_ROWS_MULTI) { // is there a better place for this?
+			for(size_t i = MAX_ROWS_MULTI; i < parameters.rows; i++) {
+				PlayerTitles.at(i)->Enable(false);
+				MoflexFiles.at(i)->Enable(false);
+				MenuBanners.at(i)->Enable(false);
+			}
+		}
+	}
+	else if(parameters.mode == 2) {
+		splitPatchButton->Enable(false);
+		
+		rowText->Show(true);
+		if(parameters.rows > 1 && parameters.rows < MAX_ROWS) {
+			appendRow->Enable(true);
+			removeRow->Enable(true);
+			for(size_t i = 1; i < parameters.rows; i++) {
+				MenuBanners.at(i)->Enable(false);
+			}
+			//setCursors();
+		}
+		else if(parameters.rows <= 1) {
+			appendRow->Enable(true);
+			removeRow->Enable(false);
+		}
+		else if(parameters.rows >= MAX_ROWS) {
+			appendRow->Enable(false);
+			removeRow->Enable(true);
+		}
+	}
+	removeRow->Enable(true);
+	setCursors();
 }
 
 void theWidgets::splitPatchButton_wxEVT_TOGGLEBUTTON() {

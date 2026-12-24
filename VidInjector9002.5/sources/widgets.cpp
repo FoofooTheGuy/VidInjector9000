@@ -2478,7 +2478,7 @@ int theWidgets::loadParameters() {
 			pp += std::string(s.ToUTF8()) + '\n';
 		}
 		
-		{//mode
+		{ // mode
 			std::string value = "";
 			int outnum = 0;
 			parsePP(pp.c_str(), IntMultiParam, &value);
@@ -2490,97 +2490,97 @@ int theWidgets::loadParameters() {
 				parameters.mode = ((outnum <= 2) ? outnum : 0);
 			}
 		}
-		{//banner
+		{ // banner
 			std::string value = "";
 			parsePP(pp.c_str(), StrBannerParam, &value);
 			parameters.banner = value;
 		}
-		{//icon
+		{ // icon
 			std::string value = "";
 			parsePP(pp.c_str(), StrIconParam, &value);
 			parameters.icon = value;
 		}
-		{//iconBorder
+		{ // iconBorder
 			std::string value = "";
 			int outnum = 0;
 			parsePP(pp.c_str(), IntIconBorderParam, &value);
 			if(!ASCII2number<int>(&outnum, value)) {
-				//tbh this should never ever happen
+				// tbh this should never ever happen
 				parameters.iconBorder = 2;
 			}
 			else {
 				parameters.iconBorder = ((outnum > 2) ? 0 : outnum);
 			}
 		}
-		{//Sname
+		{ // Sname
 			std::string value = "";
 			parsePP(pp.c_str(), StrSNameParam, &value);
 			parameters.Sname = value;
 		}
-		{//Lname
+		{ // Lname
 			std::string value = "";
 			parsePP(pp.c_str(), StrLNameParam, &value);
 			parameters.Lname = value;
 		}
-		{//publisher
+		{ // publisher
 			std::string value = "";
 			parsePP(pp.c_str(), StrPublisherParam, &value);
 			parameters.publisher = value;
 		}
-		{//copycheck
+		{ // copycheck
 			std::string value = "";
 			int outnum = 0;
 			parsePP(pp.c_str(), IntCopycheckParam, &value);
 			if(!ASCII2number<int>(&outnum, value)) {
-				//tbh this should never ever happen
+				// tbh this should never ever happen
 				parameters.copycheck = 0;
 			}
 			else {
 				parameters.copycheck = (outnum ? 1 : 0);
 			}
 		}
-		{//copyrightInfo
+		{ // copyrightInfo
 			std::string value = "";
 			parsePP(pp.c_str(), StrCopyrightParam, &value);
 			parameters.copyrightInfo = value;
 		}
-		{//FFrewind
+		{ // FFrewind
 			std::string value = "";
 			int outnum = 0;
 			parsePP(pp.c_str(), IntFFrewindParam, &value);
 			if(!ASCII2number<int>(&outnum, value)) {
-				//tbh this should never ever happen
+				// tbh this should never ever happen
 				parameters.FFrewind = 1;
 			}
 			else {
 				parameters.FFrewind = (outnum ? 1 : 0);
 			}
 		}
-		{//FadeOpt
+		{ // FadeOpt
 			std::string value = "";
 			int outnum = 0;
 			parsePP(pp.c_str(), IntFadeOptParam, &value);
 			if(!ASCII2number<int>(&outnum, value)) {
-				//tbh this should never ever happen
+				// tbh this should never ever happen
 				parameters.FadeOpt = 1;
 			}
 			else {
 				parameters.FadeOpt = (outnum ? 1 : 0);
 			}
 		}
-		{//splitPos
+		{ // splitPos
 			std::string value = "";
 			int outnum = 0;
 			parsePP(pp.c_str(), IntSplitPatchParam, &value);
 			if(!ASCII2number<int>(&outnum, value)) {
-				//tbh this should never ever happen
+				// tbh this should never ever happen
 				parameters.splitPos = 0;
 			}
 			else {
 				parameters.splitPos = ((outnum < parameters.rows - 1) ? outnum : parameters.rows - 1);
 			}
 		}
-		{//PTitleVec
+		{ // PTitleVec
 			parameters.PTitleVec.clear();
 			for(uint8_t i = 0; i < parameters.rows; i++) {
 				std::string value = "";
@@ -2588,7 +2588,7 @@ int theWidgets::loadParameters() {
 				parameters.PTitleVec.push_back(value);
 			}
 		}
-		{//StrMoflexParam
+		{ // StrMoflexParam
 			parameters.MoflexVec.clear();
 			for(uint8_t i = 0; i < parameters.rows; i++) {
 				std::string value = "";
@@ -2596,7 +2596,7 @@ int theWidgets::loadParameters() {
 				parameters.MoflexVec.push_back(value);
 			}
 		}
-		{//StrMBannerParam
+		{ // StrMBannerParam
 			parameters.MBannerVec.clear();
 			for(uint8_t i = 0; i < parameters.rows; i++) {
 				std::string value = "";
@@ -2768,6 +2768,78 @@ void theWidgets::applyMode() {
 	setCursors();
 }
 
+void theWidgets::applyAddRows() {
+	// row stuff is here too
+	// well what do you know... it worked
+	for(const auto &row : PlayerTitles) {
+		row->Bind(wxEVT_TEXT, [&](wxCommandEvent& WXUNUSED(event)) { // memory leak city??? (no, it get's unbound when destroyed... or does it?)
+			PlayerTitles_wxEVT_TEXT(row);
+		});
+	}
+	for(const auto &row : MoflexFiles) {
+		row->Bind(wxEVT_TEXT, [&](wxCommandEvent& WXUNUSED(event)) {
+			MoflexFiles_wxEVT_TEXT(row);
+		});
+	}
+	for(const auto &row : MenuBanners) {
+		row->Bind(wxEVT_TEXT, [&](wxCommandEvent& WXUNUSED(event)) {
+			MenuBanners_wxEVT_TEXT(row, true);
+		});
+		row->Bind(wxEVT_TEXT_ENTER, [&](wxCommandEvent& WXUNUSED(event)) {
+			MenuBanners_EVT_TEXT_ENTER(row);
+		});
+	}
+	for(const auto &row : MultiUp) {
+		row->Bind(wxEVT_BUTTON, [&](wxCommandEvent& WXUNUSED(event)) {
+			MultiUp_wxEVT_BUTTON(row);
+		});
+	}
+	for(const auto &row : MultiDown) {
+		row->Bind(wxEVT_BUTTON, [&](wxCommandEvent& WXUNUSED(event)) {
+			MultiDown_wxEVT_BUTTON(row);
+		});
+	}
+	
+	setAppearance(Settings::ColorMode);
+	splitPatchLine->Show(parameters.splitPos);
+	ShowPatchUpDown();
+	ShowMultiUpDown();
+	setToolTips();
+	setCursors();
+	
+	setRowIndex();
+	
+	multiBannerPreviewIndex->SetLabel(wxString::FromUTF8(std::to_string(VI9P::MultiBannerIndex + 1) + "/" + std::to_string(MenuBanners.size())));
+};
+
+void theWidgets::loadVI9P(std::string VI9Pfile) {
+	if(VI9P::Loading) {
+		return;
+	}
+	VI9P::Loading = true;
+	int flags = Execution::flags; // save flags
+	Execution::flags = wxEXEC_BLOCK; // set flags
+	
+	VI9P::WorkingFile = std::string(ProgramDir.ToUTF8()) + '/' + resourcesPath + '/' + tempPath + '/' + "parameters.vi9p";
+	VI9P::OutFile = VI9Pfile;
+	
+	std::error_code error;
+	error = copyfile(VI9P::OutFile, VI9P::WorkingFile); // copy chosen file to temp
+	if (error) {
+		wxMessageBox(wxString::FromUTF8(CopyFileError + '\n' + VI9P::OutFile + " -> " +  VI9P::WorkingFile + '\n' + error.message()), wxString::FromUTF8(ErrorText));
+	}
+	
+	VI9P::MultiBannerIndex = 0;
+	loadParameters();
+	positionWidgets();
+	
+	applyAddRows();
+	VI9P::Loading = false;
+	
+	MenuBanners_wxEVT_TEXT(MenuBanners.at(VI9P::MultiBannerIndex));
+	Execution::flags = flags; // restore flags
+}
+
 void theWidgets::applyParameters() {
 	modeChoiceBox->SetSelection(parameters.mode);
 
@@ -2838,6 +2910,9 @@ void theWidgets::applyParameters() {
 }
 
 void theWidgets::addRows(uint8_t count) {
+	if(!count) {
+		return;
+	}
 	if(parameters.rows + count <= MAX_ROWS) {
 		for(int i = 0; i < count; i++) {
 			{ // -ar
@@ -2896,6 +2971,9 @@ void theWidgets::addRows(uint8_t count) {
 }
 
 void theWidgets::removeRows(uint8_t count) {
+	if(!count) {
+		return;
+	}
 	if(parameters.rows - count >= 1) {
 		for(int i = 0; i < count; i++) {
 			{ // -sr
